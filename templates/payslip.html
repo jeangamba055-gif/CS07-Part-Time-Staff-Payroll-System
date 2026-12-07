@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Payslip{% endblock %}
+
+{% block content %}
+
+<div class="form-container payslip">
+
+    <h1>PART-TIME STAFF PAYSLIP</h1>
+
+    <p><strong>CS-07 Payroll System</strong></p>
+
+    <hr><br>
+
+    <p>Employee: {{ record.name }}</p>
+    <p>Position: {{ record.position }}</p>
+    <p>Payroll Period: {{ record.period }}</p>
+
+    <br><hr><br>
+
+    <h3>EARNINGS</h3>
+
+    <p>Regular Pay:
+        ₱{{ "%.2f"|format(record.regular_pay) }}
+    </p>
+
+    <p>Overtime Pay:
+        ₱{{ "%.2f"|format(record.overtime_pay) }}
+    </p>
+
+    <p>Gross Pay:
+        ₱{{ "%.2f"|format(record.gross_pay) }}
+    </p>
+
+    <br><hr><br>
+
+    <h3>DEDUCTIONS</h3>
+
+    <p>SSS: ₱{{ "%.2f"|format(record.sss) }}</p>
+    <p>PhilHealth: ₱{{ "%.2f"|format(record.philhealth) }}</p>
+    <p>Pag-IBIG: ₱{{ "%.2f"|format(record.pagibig) }}</p>
+
+    <p>Withholding Tax:
+        ₱{{ "%.2f"|format(record.withholding_tax) }}
+    </p>
+
+    <p>Total Deductions:
+        ₱{{ "%.2f"|format(record.total_deductions) }}
+    </p>
+
+    <br><hr><br>
+
+    <h1 class="net-pay">
+        NET PAY: ₱{{ "%.2f"|format(record.net_pay) }}
+    </h1>
+
+    <br>
+
+    <button class="btn" onclick="window.print()">
+        Print Payslip
+    </button>
+
+    <a href="/reports" class="cancel-btn">Back</a>
+
+</div>
+
+{% endblock %}

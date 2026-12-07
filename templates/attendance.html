@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance{% endblock %}
+
+{% block content %}
+
+<h1>Attendance Management</h1>
+
+<div class="form-container">
+
+    <h3>Import Attendance CSV</h3>
+
+    <p>Required columns:</p>
+    <code>employee_id,work_date,regular_hours,overtime_hours</code>
+
+    <br><br>
+
+    <form action="/attendance/import"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <input type="file"
+               name="file"
+               accept=".csv"
+               required>
+
+        <button class="btn" type="submit">
+            Import CSV
+        </button>
+
+    </form>
+
+</div>
+
+<h2>Attendance Records</h2>
+
+<table>
+    <tr>
+        <th>Employee</th>
+        <th>Date</th>
+        <th>Regular Hours</th>
+        <th>Overtime Hours</th>
+    </tr>
+
+    {% for record in records %}
+    <tr>
+        <td>{{ record.name }}</td>
+        <td>{{ record.work_date }}</td>
+        <td>{{ record.regular_hours }}</td>
+        <td>{{ record.overtime_hours }}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="4">No attendance records.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

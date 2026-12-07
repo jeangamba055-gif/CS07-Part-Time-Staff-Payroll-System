@@ -1,0 +1,53 @@
+
+{% extends "base.html" %}
+
+{% block title %}Employees{% endblock %}
+
+{% block content %}
+
+<h1>Employee Management</h1>
+
+<a href="/employees/add" class="btn">+ Add Employee</a>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Position</th>
+        <th>Hourly Rate</th>
+        <th>Action</th>
+    </tr>
+
+    {% for employee in employees %}
+    <tr>
+        <td>{{ employee.id }}</td>
+        <td>{{ employee.name }}</td>
+        <td>{{ employee.position }}</td>
+        <td>₱{{ "%.2f"|format(employee.hourly_rate) }}</td>
+
+        <td>
+            <a href="{{ url_for('edit_employee', id=employee.id) }}">
+                <button type="button" class="btn">Edit</button>
+            </a>
+
+            <form action="/employees/delete/{{ employee.id }}"
+                  method="POST"
+                  style="display:inline;"
+                  onsubmit="return confirm('Delete this employee?')">
+
+                <button class="delete-btn" type="submit">
+                    Delete
+                </button>
+            </form>
+        </td>
+    </tr>
+
+    {% else %}
+    <tr>
+        <td colspan="5">No employees found.</td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+{% endblock %}

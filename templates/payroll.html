@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Payroll Computation{% endblock %}
+
+{% block content %}
+
+<h1>Payroll Computation</h1>
+
+<div class="form-container">
+
+    <form method="POST">
+
+        <label>Select Employee</label>
+
+        <select name="employee_id" required>
+            <option value="">Choose Employee</option>
+
+            {% for employee in employees %}
+            <option value="{{ employee.id }}">
+                {{ employee.name }}
+            </option>
+            {% endfor %}
+
+        </select>
+
+        <label>Start Date</label>
+
+        <input
+            type="date"
+            name="start_date"
+            required
+        >
+
+        <label>End Date</label>
+
+        <input
+            type="date"
+            name="end_date"
+            required
+        >
+
+        <button class="btn" type="submit">
+            Compute Payroll
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

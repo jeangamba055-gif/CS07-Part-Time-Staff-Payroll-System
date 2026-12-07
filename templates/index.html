@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - CS-07{% endblock %}
+
+{% block content %}
+
+<h1>Dashboard</h1>
+
+<div class="cards">
+
+    <div class="card">
+        <h3>Total Employees</h3>
+        <h1>{{ employees }}</h1>
+    </div>
+
+    <div class="card">
+        <h3>Attendance Records</h3>
+        <h1>{{ attendance }}</h1>
+    </div>
+
+    <div class="card">
+        <h3>Payroll Records</h3>
+        <h1>{{ payroll_count }}</h1>
+    </div>
+
+</div>
+
+<div class="welcome">
+    <h2>Welcome to Part-Time Payroll System!</h2>
+    <p>Manage employees, attendance, payroll and payslips.</p>
+</div>
+
+{% endblock %}
