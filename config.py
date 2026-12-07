@@ -4,7 +4,10 @@ BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
 DATABASE = os.path.join(BASE_DIR, "database", "payroll.db")
 
-SECRET_KEY = "cs07_payroll_secret_key"
+SECRET_KEY = os.environ.get(
+    "SECRET_KEY",
+    "development-key-change-before-deployment"
+)
 
 OVERTIME_MULTIPLIER = 1.25
 
