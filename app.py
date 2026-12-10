@@ -1,15 +1,23 @@
+from flask import abort
+
 from flask import (
     Flask, render_template, request,
-    redirect, url_for, flash
+    redirect, url_for, flash, session
 )
+
+from functools import wraps
+from werkzeug.security import generate_password_hash, check_password_hash
+
 import csv
 import os
+import sqlite3
 from werkzeug.utils import secure_filename
 
 from config import SECRET_KEY
 from database import get_db_connection, init_db
 from payroll import Employee, Payroll
 from datetime import date
+
 
 app = Flask(__name__)
 app.secret_key = SECRET_KEY
@@ -18,8 +26,54 @@ UPLOAD_FOLDER = "uploads"
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
 
+# LOGIN PROTECTION
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if "user_id" not in session:
+            flash("Please login first.", "warning")
+            return redirect(url_for("login"))
+
+        return view(*args, **kwargs)
+
+    return wrapped_view
+
+
+# ADMIN PROTECTION
+def admin_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if "user_id" not in session:
+            flash("Please login first.", "warning")
+            return redirect(url_for("login"))
+
+        if session.get("role") != "admin":
+            abort(403)
+
+        return view(*args, **kwargs)
+
+    return wrapped_view
+
+
+# EMPLOYEE PROTECTION
+def employee_required(view):
+    @wraps(view)
+    def wrapped_view(*args, **kwargs):
+        if "user_id" not in session:
+            flash("Please login first.", "warning")
+            return redirect(url_for("login"))
+
+        if session.get("role") != "employee":
+            abort(403)
+
+        return view(*args, **kwargs)
+
+    return wrapped_view
+
+
 # DASHBOARD
 @app.route("/")
+@admin_required
 def index():
     conn = get_db_connection()
 
@@ -47,6 +101,7 @@ def index():
 
 # EMPLOYEE LIST
 @app.route("/employees")
+@admin_required
 def employees():
     conn = get_db_connection()
     data = conn.execute(
@@ -57,44 +112,52 @@ def employees():
     return render_template("employees.html", employees=data)
 
 
+
 # ADD EMPLOYEE
 @app.route("/employees/add", methods=["GET", "POST"])
+@admin_required
 def add_employee():
     if request.method == "POST":
         name = request.form["name"].strip()
         position = request.form["position"].strip()
+        email = request.form["email"].strip().lower()
+
+        conn = get_db_connection()
 
         try:
             hourly_rate = float(request.form["hourly_rate"])
 
-            if not name or not position or hourly_rate <= 0:
+            if not name or not position or not email or hourly_rate <= 0:
                 raise ValueError
-
-            conn = get_db_connection()
 
             conn.execute(
                 """
                 INSERT INTO employees
-                (name, position, hourly_rate)
-                VALUES (?, ?, ?)
+                (name, position, email, hourly_rate)
+                VALUES (?, ?, ?, ?)
                 """,
-                (name, position, hourly_rate)
+                (name, position, email, hourly_rate)
             )
 
             conn.commit()
-            conn.close()
-
             flash("Employee added successfully!", "success")
             return redirect(url_for("employees"))
 
         except ValueError:
             flash("Please enter valid employee information.", "danger")
 
+        except sqlite3.IntegrityError:
+            flash("This email is already registered.", "danger")
+
+        finally:
+            conn.close()
+
     return render_template("add_employee.html")
 
 
 # EDIT EMPLOYEE
 @app.route("/employees/edit/<int:id>", methods=["GET", "POST"])
+@admin_required
 def edit_employee(id):
     conn = get_db_connection()
 
@@ -111,27 +174,37 @@ def edit_employee(id):
     if request.method == "POST":
         name = request.form["name"].strip()
         position = request.form["position"].strip()
+        email = request.form["email"].strip().lower()
 
         try:
             hourly_rate = float(request.form["hourly_rate"])
 
-            if not name or not position or hourly_rate <= 0:
+            if not name or not position or not email or hourly_rate <= 0:
                 raise ValueError
 
-            conn.execute("""
+            conn.execute(
+                """
                 UPDATE employees
-                SET name = ?, position = ?, hourly_rate = ?
+                SET name = ?, position = ?, email = ?, hourly_rate = ?
                 WHERE id = ?
-            """, (name, position, hourly_rate, id))
+                """,
+                (name, position, email, hourly_rate, id)
+            )
 
             conn.commit()
-            conn.close()
-
             flash("Employee updated successfully!", "success")
             return redirect(url_for("employees"))
 
         except ValueError:
             flash("Please enter valid employee information.", "danger")
+
+        except sqlite3.IntegrityError:
+            flash("This email is already used by another employee.", "danger")
+
+        finally:
+            conn.close()
+
+        return redirect(url_for("edit_employee", id=id))
 
     conn.close()
 
@@ -141,9 +214,9 @@ def edit_employee(id):
     )
 
 
-
 # DELETE EMPLOYEE
 @app.route("/employees/delete/<int:id>", methods=["POST"])
+@admin_required
 def delete_employee(id):
     conn = get_db_connection()
 
@@ -153,6 +226,11 @@ def delete_employee(id):
 
     conn.execute(
         "DELETE FROM payroll WHERE employee_id = ?", (id,)
+    )
+
+    # Delete employee login account first
+    conn.execute(
+        "DELETE FROM users WHERE employee_id = ?", (id,)
     )
 
     conn.execute(
@@ -168,6 +246,7 @@ def delete_employee(id):
 
 # ATTENDANCE RECORDS
 @app.route("/attendance")
+@admin_required
 def attendance():
     conn = get_db_connection()
 
@@ -193,6 +272,7 @@ def attendance():
 
 # IMPORT ATTENDANCE CSV
 @app.route("/attendance/import", methods=["POST"])
+@admin_required
 def import_attendance():
     file = request.files.get("file")
 
@@ -266,6 +346,7 @@ def import_attendance():
 
 # PAYROLL COMPUTATION
 @app.route("/payroll", methods=["GET", "POST"])
+@admin_required
 def payroll_page():
     conn = get_db_connection()
 
@@ -383,6 +464,7 @@ def payroll_page():
 
 # PAYROLL REGISTER
 @app.route("/reports")
+@admin_required
 def reports():
     conn = get_db_connection()
 
@@ -398,8 +480,9 @@ def reports():
     return render_template("reports.html", records=records)
 
 
-# INDIVIDUAL PAYSLIP
+#INDIVIDUAL PAYSLIP
 @app.route("/payslip/<int:id>")
+@login_required
 def payslip(id):
     conn = get_db_connection()
 
@@ -414,9 +497,202 @@ def payslip(id):
 
     if not record:
         flash("Payslip not found.", "danger")
+
+        if session.get("role") == "employee":
+            return redirect(url_for("my_dashboard"))
+
         return redirect(url_for("reports"))
 
+    if session.get("role") == "employee":
+        if record["employee_id"] != session.get("employee_id"):
+            abort(403)
+
+    elif session.get("role") != "admin":
+        abort(403)
+
     return render_template("payslip.html", record=record)
+
+# EMPLOYEE REGISTRATION
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        employee_id = request.form.get("employee_id", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+
+        if not employee_id.isdigit() or int(employee_id) <= 0:
+            flash("Please enter a valid Employee ID.", "danger")
+            return render_template("register.html")
+
+        if not email or not password:
+            flash("All fields are required.", "danger")
+            return render_template("register.html")
+
+        if len(password) < 8:
+            flash("Password must be at least 8 characters.", "danger")
+            return render_template("register.html")
+
+        if password != confirm_password:
+            flash("Passwords do not match.", "danger")
+            return render_template("register.html")
+
+        conn = get_db_connection()
+
+        try:
+            employee = conn.execute(
+                """
+                SELECT * FROM employees
+                WHERE id = ? AND LOWER(email) = ?
+                """,
+                (int(employee_id), email)
+            ).fetchone()
+
+            if not employee:
+                flash(
+                    "Employee ID and Company Email do not match.",
+                    "danger"
+                )
+                return render_template("register.html")
+
+            existing_user = conn.execute(
+                """
+                SELECT id FROM users
+                WHERE employee_id = ? OR LOWER(email) = ?
+                """,
+                (int(employee_id), email)
+            ).fetchone()
+
+            if existing_user:
+                flash("This employee is already registered.", "danger")
+                return render_template("register.html")
+
+            hashed_password = generate_password_hash(password)
+
+            conn.execute(
+                """
+                INSERT INTO users
+                (name, email, password, role, employee_id)
+                VALUES (?, ?, ?, 'employee', ?)
+                """,
+                (
+                    employee["name"],
+                    email,
+                    hashed_password,
+                    int(employee_id)
+                )
+            )
+
+            conn.commit()
+
+            flash("Registration successful! You can now log in.", "success")
+            return redirect(url_for("login"))
+
+        except sqlite3.IntegrityError:
+            conn.rollback()
+            flash("This account is already registered.", "danger")
+
+        finally:
+            conn.close()
+
+    return render_template("register.html")
+
+
+# LOGIN
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        conn = get_db_connection()
+
+        user = conn.execute(
+            """
+            SELECT * FROM users
+            WHERE LOWER(email) = ?
+            """,
+            (email,)
+        ).fetchone()
+
+        conn.close()
+
+        if user and check_password_hash(user["password"], password):
+            session.clear()
+            session["user_id"] = user["id"]
+            session["name"] = user["name"]
+            session["role"] = user["role"]
+            session["employee_id"] = user["employee_id"]
+
+            flash("Login successful!", "success")
+
+            if user["role"] == "admin":
+                return redirect(url_for("index"))
+
+            return redirect("/my-dashboard")
+
+        flash("Invalid email or password.", "danger")
+
+    return render_template("login.html")
+
+
+# LOGOUT
+@app.route("/logout")
+@login_required
+def logout():
+    session.clear()
+    flash("You have been logged out.", "success")
+    return redirect(url_for("login"))
+
+
+# EMPLOYEE DASHBOARD
+@app.route("/my-dashboard")
+@employee_required
+def my_dashboard():
+    employee_id = session.get("employee_id")
+
+    conn = get_db_connection()
+
+    employee = conn.execute(
+        """
+        SELECT * FROM employees
+        WHERE id = ?
+        """,
+        (employee_id,)
+    ).fetchone()
+
+    if not employee:
+        conn.close()
+        session.clear()
+        flash("Employee account not found.", "danger")
+        return redirect(url_for("login"))
+
+    attendance = conn.execute(
+        """
+        SELECT * FROM attendance
+        WHERE employee_id = ?
+        ORDER BY work_date DESC
+        """,
+        (employee_id,)
+    ).fetchall()
+
+    payroll = conn.execute(
+        """
+        SELECT * FROM payroll
+        WHERE employee_id = ?
+        ORDER BY id DESC
+        """,
+        (employee_id,)
+    ).fetchall()
+
+    conn.close()
+
+    return render_template(
+        "my_dashboard.html",
+        employee=employee,
+        attendance=attendance,
+        payroll=payroll
+    )
 
 
 init_db()

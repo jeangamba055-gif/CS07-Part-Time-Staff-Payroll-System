@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,11 +15,23 @@
 <div class="sidebar">
     <h2>PART-TIME PAYROLL</h2>
 
-    <a href="/">Dashboard</a>
-    <a href="/employees">Employees</a>
-    <a href="/attendance">Attendance</a>
-    <a href="/payroll">Payroll</a>
-    <a href="/reports">Payroll Reports</a>
+    {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('index') }}">Dashboard</a>
+        <a href="{{ url_for('employees') }}">Employees</a>
+        <a href="{{ url_for('attendance') }}">Attendance</a>
+        <a href="{{ url_for('payroll_page') }}">Payroll</a>
+        <a href="{{ url_for('reports') }}">Payroll Reports</a>
+
+    {% elif session.get('role') == 'employee' %}
+        <a href="{{ url_for('my_dashboard') }}">My Dashboard</a>
+    {% endif %}
+
+    {% if session.get('user_id') %}
+        <a href="{{ url_for('logout') }}">Logout</a>
+    {% else %}
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('register') }}">Register</a>
+    {% endif %}
 </div>
 
 <div class="main-content">

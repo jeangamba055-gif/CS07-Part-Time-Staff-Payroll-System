@@ -1,0 +1,39 @@
+
+{% extends "base.html" %}
+
+{% block title %}Employee Registration{% endblock %}
+
+{% block content %}
+
+<h1>Employee Registration</h1>
+
+<div class="form-container">
+
+    <form method="POST">
+
+        <label>Employee ID</label>
+        <input type="number" name="employee_id" min="1" required>
+
+        <label>Company Email</label>
+        <input type="email" name="email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" minlength="8" required>
+
+        <label>Confirm Password</label>
+        <input type="password" name="confirm_password" minlength="8" required>
+
+        <button type="submit" class="btn">
+            Register
+        </button>
+
+        <p>
+            Already have an account?
+            <a href="/login">Login here</a>
+        </p>
+
+    </form>
+
+</div>
+
+{% endblock %}

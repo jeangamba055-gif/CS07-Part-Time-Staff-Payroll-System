@@ -9,22 +9,42 @@ def get_db_connection():
 
     conn = sqlite3.connect(DATABASE)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 
 def init_db():
     conn = get_db_connection()
 
+    # EMPLOYEES TABLE
     conn.execute("""
-        CREATE TABLE IF NOT EXISTS employees (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            position TEXT NOT NULL,
-            hourly_rate REAL NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
+       CREATE TABLE IF NOT EXISTS employees (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        position TEXT NOT NULL,
+        email TEXT,
+        hourly_rate REAL NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)
     """)
 
+    # ADD EMAIL COLUMN TO EXISTING EMPLOYEE TABLE
+    columns = [
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(employees)").fetchall()
+    ]
+
+    if "email" not in columns:
+        conn.execute("ALTER TABLE employees ADD COLUMN email TEXT")
+
+    # PREVENT DUPLICATE EMAILS
+    conn.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_employees_email
+        ON employees(email)
+        WHERE email IS NOT NULL AND email != ''
+    """)
+
+    # ATTENDANCE TABLE
     conn.execute("""
         CREATE TABLE IF NOT EXISTS attendance (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -36,6 +56,7 @@ def init_db():
         )
     """)
 
+    # PAYROLL TABLE
     conn.execute("""
         CREATE TABLE IF NOT EXISTS payroll (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -50,6 +71,20 @@ def init_db():
             withholding_tax REAL NOT NULL,
             total_deductions REAL NOT NULL,
             net_pay REAL NOT NULL,
+            FOREIGN KEY(employee_id) REFERENCES employees(id)
+        )
+    """)
+
+    # USERS TABLE
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL,
+            role TEXT NOT NULL CHECK(role IN ('admin', 'employee')),
+            employee_id INTEGER UNIQUE,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY(employee_id) REFERENCES employees(id)
         )
     """)

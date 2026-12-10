@@ -1,0 +1,149 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Employee Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <div class="dashboard-welcome">
+        <div>
+            <h1>Welcome, {{ employee.name }}!</h1>
+            <p>Here is your personal payroll and attendance overview.</p>
+        </div>
+        <span class="employee-status">Employee Account</span>
+    </div>
+
+    <div class="employee-profile">
+        <h2>My Profile</h2>
+
+        <div class="profile-grid">
+            <div>
+                <small>Employee ID</small>
+                <h3>{{ employee.id }}</h3>
+            </div>
+
+            <div>
+                <small>Full Name</small>
+                <h3>{{ employee.name }}</h3>
+            </div>
+
+            <div>
+                <small>Position</small>
+                <h3>{{ employee.position }}</h3>
+            </div>
+
+            <div>
+                <small>Company Email</small>
+                <h3>{{ employee.email }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <h3>Attendance Records</h3>
+            <p class="summary-number">{{ attendance|length }}</p>
+            <small>Total recorded workdays</small>
+        </div>
+
+        <div class="summary-card">
+            <h3>Regular Hours</h3>
+            <p class="summary-number">
+                {{ "%.2f"|format(attendance|sum(attribute='regular_hours')) }}
+            </p>
+            <small>Total regular working hours</small>
+        </div>
+
+        <div class="summary-card">
+            <h3>Overtime Hours</h3>
+            <p class="summary-number">
+                {{ "%.2f"|format(attendance|sum(attribute='overtime_hours')) }}
+            </p>
+            <small>Total overtime working hours</small>
+        </div>
+
+        <div class="summary-card">
+            <h3>My Payslips</h3>
+            <p class="summary-number">{{ payroll|length }}</p>
+            <small>Total payroll records</small>
+        </div>
+
+    </div>
+
+    <div class="dashboard-section">
+        <h2>My Attendance Records</h2>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Work Date</th>
+                        <th>Regular Hours</th>
+                        <th>Overtime Hours</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in attendance %}
+                    <tr>
+                        <td>{{ record.work_date }}</td>
+                        <td>{{ record.regular_hours }}</td>
+                        <td>{{ record.overtime_hours }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="empty-message">
+                            No attendance records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="dashboard-section">
+        <h2>My Payslip History</h2>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Payroll Period</th>
+                        <th>Gross Pay</th>
+                        <th>Net Pay</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in payroll %}
+                    <tr>
+                        <td>{{ record.period }}</td>
+                        <td>₱{{ "%.2f"|format(record.gross_pay) }}</td>
+                        <td>₱{{ "%.2f"|format(record.net_pay) }}</td>
+                        <td>
+                            <a class="view-payslip"
+                               href="{{ url_for('payslip', id=record.id) }}">
+                                View Payslip
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="empty-message">
+                            No payslips found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

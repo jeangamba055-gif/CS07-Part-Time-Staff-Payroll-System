@@ -19,6 +19,10 @@
         <input type="text" name="position"
                value="{{ employee.position }}" required>
 
+        <label>Company Email:</label>
+        <input type="email" name="email"
+               value="{{ employee.email or '' }}" required>
+
         <label>Hourly Rate:</label>
         <input type="number" name="hourly_rate"
                value="{{ employee.hourly_rate }}"
