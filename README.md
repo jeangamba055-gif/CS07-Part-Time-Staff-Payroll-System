@@ -53,6 +53,7 @@ The system uses SQLite as its database for storing employee, attendance, and pay
 ```text
 Payroll_Python/
 │
+├── Screenshot
 ├── app.py
 ├── config.py
 ├── database.py
@@ -72,6 +73,7 @@ Payroll_Python/
 │
 ├── uploads/
 │
+├── tests.py
 └── README.md
 ```
 
