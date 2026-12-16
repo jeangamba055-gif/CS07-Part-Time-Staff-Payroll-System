@@ -44,6 +44,10 @@
         ₱{{ "%.2f"|format(record.withholding_tax) }}
     </p>
 
+    <p>COOP Share:
+        ₱{{ "%.2f"|format(record.coop_share or 0) }}
+    </p>
+
     <p>Total Deductions:
         ₱{{ "%.2f"|format(record.total_deductions) }}
     </p>

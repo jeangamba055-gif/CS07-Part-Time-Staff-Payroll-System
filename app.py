@@ -8,6 +8,7 @@ from flask import (
 from functools import wraps
 from werkzeug.security import generate_password_hash, check_password_hash
 
+import calendar
 import csv
 import os
 import sqlite3
@@ -344,6 +345,52 @@ def import_attendance():
     return redirect(url_for("attendance"))
 
 
+# HOLIDAY CALENDAR
+@app.route("/holidays")
+@admin_required
+def holiday_calendar():
+    today = date.today()
+
+    year = request.args.get("year", today.year, type=int)
+    month = request.args.get("month", today.month, type=int)
+
+    if month < 1 or month > 12:
+        month = today.month
+
+    if year < 2000 or year > 2100:
+        year = today.year
+
+    conn = get_db_connection()
+
+    records = conn.execute("""
+        SELECT holiday_date, holiday_name, holiday_type
+        FROM holidays
+        WHERE strftime('%Y', holiday_date) = ?
+        AND strftime('%m', holiday_date) = ?
+    """, (str(year), f"{month:02d}")).fetchall()
+
+    conn.close()
+
+    holiday_map = {
+        record["holiday_date"]: {
+            "name": record["holiday_name"],
+            "type": record["holiday_type"]
+        }
+        for record in records
+    }
+
+    weeks = calendar.monthcalendar(year, month)
+
+    return render_template(
+        "holidays.html",
+        year=year,
+        month=month,
+        month_name=calendar.month_name[month],
+        weeks=weeks,
+        holiday_map=holiday_map
+    )
+
+
 # PAYROLL COMPUTATION
 @app.route("/payroll", methods=["GET", "POST"])
 @admin_required
@@ -425,9 +472,9 @@ def payroll_page():
                     employee_id, period, regular_pay,
                     overtime_pay, gross_pay, sss,
                     philhealth, pagibig, withholding_tax,
-                    total_deductions, net_pay
+                    coop_share, total_deductions, net_pay
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 employee_id,
                 period,
@@ -438,6 +485,7 @@ def payroll_page():
                 result["philhealth"],
                 result["pagibig"],
                 result["withholding_tax"],
+                result["coop_share"],
                 result["total_deductions"],
                 result["net_pay"]
             ))

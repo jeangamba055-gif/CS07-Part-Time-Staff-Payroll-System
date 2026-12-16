@@ -1,0 +1,73 @@
+
+{% extends "base.html" %}
+
+{% block title %}Holiday Calendar{% endblock %}
+
+{% block content %}
+
+<div class="container">
+    <h1>Philippine Holiday Calendar</h1>
+    <p>View regular holidays, special non-working holidays, and special working days.</p>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin:20px 0;">
+        <a href="{{ url_for('holiday_calendar', year=year if month > 1 else year - 1, month=month - 1 if month > 1 else 12) }}">
+            ← Previous Month
+        </a>
+
+        <h2>{{ month_name }} {{ year }}</h2>
+
+        <a href="{{ url_for('holiday_calendar', year=year if month < 12 else year + 1, month=month + 1 if month < 12 else 1) }}">
+            Next Month →
+        </a>
+    </div>
+
+    <table style="width:100%; border-collapse:collapse; text-align:center;">
+        <thead>
+            <tr>
+                {% for day in ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] %}
+                <th style="padding:12px; border:1px solid #ddd;">{{ day }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for week in weeks %}
+            <tr>
+                {% for day in week %}
+                <td style="height:90px; vertical-align:top; padding:8px; border:1px solid #ddd;">
+                    {% if day != 0 %}
+                        <strong>{{ day }}</strong>
+
+                        {% set holiday_date = "%04d-%02d-%02d"|format(year, month, day) %}
+
+                        {% if holiday_date in holiday_map %}
+                            <div style="margin-top:8px; padding:5px; border-radius:5px; font-size:12px;
+                                {% if holiday_map[holiday_date].type == 'regular' %}
+                                    background:#f8d7da; color:#842029;
+                                {% elif holiday_map[holiday_date].type == 'special' %}
+                                    background:#fff3cd; color:#664d03;
+                                {% else %}
+                                    background:#d1e7dd; color:#0f5132;
+                                {% endif %}">
+                                <strong>{{ holiday_map[holiday_date].name }}</strong>
+                                <br>
+                                {{ holiday_map[holiday_date].type|replace('_', ' ')|title }}
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top:20px;">
+        <strong>Legend:</strong>
+        <span style="background:#f8d7da; padding:6px; margin:5px;">Regular Holiday</span>
+        <span style="background:#fff3cd; padding:6px; margin:5px;">Special Non-Working</span>
+        <span style="background:#d1e7dd; padding:6px; margin:5px;">Special Working</span>
+    </div>
+</div>
+
+{% endblock %}

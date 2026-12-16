@@ -365,3 +365,49 @@ th {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* COMPANY LOGO AND PROJECT HEADER */
+
+.project-header {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+.project-logo img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+}
+
+.project-title h2 {
+    font-size: 28px;
+    color: #172554;
+    margin-bottom: 12px;
+}
+
+.project-title p {
+    font-size: 18px;
+    color: #64748b;
+}
+
+@media (max-width: 600px) {
+    .project-header {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .project-logo img {
+        width: 120px;
+        height: 120px;
+    }
+
+    .project-title h2 {
+        font-size: 22px;
+    }
+}

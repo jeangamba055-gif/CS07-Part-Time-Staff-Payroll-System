@@ -1,5 +1,5 @@
 from config import OVERTIME_MULTIPLIER
-
+COOP_SHARE = 250.00
 
 # DEMONSTRATION RATES ONLY
 DEDUCTION_RATES = {
@@ -46,7 +46,11 @@ class Payroll:
         pagibig = gross_pay * DEDUCTION_RATES["Pag-IBIG"]
         tax = gross_pay * DEDUCTION_RATES["Withholding Tax"]
 
-        total_deductions = sss + philhealth + pagibig + tax
+        coop_share = COOP_SHARE
+
+        total_deductions = (
+            sss + philhealth + pagibig + tax + coop_share
+        )
 
         net_pay = gross_pay - total_deductions
 
@@ -58,6 +62,7 @@ class Payroll:
             "philhealth": round(philhealth, 2),
             "pagibig": round(pagibig, 2),
             "withholding_tax": round(tax, 2),
+            "coop_share": round(coop_share, 2),
             "total_deductions": round(total_deductions, 2),
             "net_pay": round(net_pay, 2)
         }

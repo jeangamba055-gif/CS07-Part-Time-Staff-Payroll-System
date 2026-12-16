@@ -75,6 +75,30 @@ def init_db():
         )
     """)
 
+
+    # ADD COOP SHARE COLUMN TO EXISTING PAYROLL TABLE
+    columns = [
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(payroll)").fetchall()
+    ]
+
+    if "coop_share" not in columns:
+        conn.execute("""
+            ALTER TABLE payroll
+            ADD COLUMN coop_share REAL NOT NULL DEFAULT 0
+        """)
+
+
+    # HOLIDAY CALENDAR TABLE
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS holidays (
+            holiday_date TEXT PRIMARY KEY,
+            holiday_name TEXT NOT NULL,
+            holiday_type TEXT NOT NULL
+        )
+    """)
+
+
     # USERS TABLE
     conn.execute("""
         CREATE TABLE IF NOT EXISTS users (

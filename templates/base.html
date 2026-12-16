@@ -19,6 +19,7 @@
         <a href="{{ url_for('index') }}">Dashboard</a>
         <a href="{{ url_for('employees') }}">Employees</a>
         <a href="{{ url_for('attendance') }}">Attendance</a>
+        <a href="{{ url_for('holiday_calendar') }}">Holiday Calendar</a>
         <a href="{{ url_for('payroll_page') }}">Payroll</a>
         <a href="{{ url_for('reports') }}">Payroll Reports</a>
 
@@ -37,8 +38,17 @@
 <div class="main-content">
 
     <header>
+       <div class="project-header">
+    <div class="project-logo">
+        <img src="{{ url_for('static', filename='js/images/CompanyLogo.png') }}"
+             alt="Campay Logo">
+    </div>
+
+    <div class="project-title">
         <h2>Part-Time Staff Payroll Computation System</h2>
         <p>ELEC4 - Python Project</p>
+    </div>
+</div>
     </header>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
