@@ -747,3 +747,18 @@ init_db()
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5055, debug=True)
+
+  # SYSTEM ARCHITECTURE
+@app.route("/system-architecture")
+@login_required
+def system_architecture():
+    return render_template("architecture.html")
+
+
+# INITIALIZE DATABASE
+init_db()
+
+
+# RUN APPLICATION
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5055, debug=True)
