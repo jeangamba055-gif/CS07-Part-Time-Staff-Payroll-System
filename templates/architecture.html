@@ -1,0 +1,134 @@
+
+{% extends "base.html" %}
+
+{% block title %}System Architecture{% endblock %}
+
+{% block content %}
+
+<style>
+.architecture {
+    max-width: 1000px;
+    margin: 30px auto;
+    text-align: center;
+}
+
+.arch-box {
+    background: white;
+    border: 2px solid #2455a4;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 12px auto;
+    max-width: 650px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+}
+
+.arch-box h3 {
+    color: #1e3a6d;
+    margin-bottom: 8px;
+}
+
+.arch-arrow {
+    font-size: 28px;
+    font-weight: bold;
+    color: #2455a4;
+}
+
+.arch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    max-width: 750px;
+    margin: auto;
+}
+
+.arch-grid .arch-box {
+    width: auto;
+}
+
+@media(max-width: 600px) {
+    .arch-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="architecture">
+
+    <h1>System Architecture</h1>
+    <p>Part-Time Staff Payroll Computation System</p>
+
+    <div class="arch-box">
+        <h3>USER</h3>
+        <p>Admin and Employees</p>
+        <p>Access the payroll system through a web browser.</p>
+    </div>
+
+    <div class="arch-arrow">↓</div>
+
+    <div class="arch-box">
+        <h3>FRONTEND LAYER</h3>
+        <p>HTML | CSS | Jinja2 Templates</p>
+        <p>Dashboard, Employee Management, Attendance, Payroll and Reports</p>
+    </div>
+
+    <div class="arch-arrow">↓</div>
+
+    <div class="arch-box">
+        <h3>APPLICATION LAYER</h3>
+        <p>Python Flask</p>
+        <p>Handles user requests, routes, authentication and system processes.</p>
+    </div>
+
+    <div class="arch-arrow">↓</div>
+
+    <div class="arch-grid">
+
+        <div class="arch-box">
+            <h3>EMPLOYEE MODULE</h3>
+            <p>Employee records and information</p>
+        </div>
+
+        <div class="arch-box">
+            <h3>ATTENDANCE MODULE</h3>
+            <p>Attendance records and working hours</p>
+        </div>
+
+        <div class="arch-box">
+            <h3>PAYROLL MODULE</h3>
+            <p>Salary, overtime and deductions</p>
+        </div>
+
+        <div class="arch-box">
+            <h3>HOLIDAY PAY MODULE</h3>
+            <p>Regular and special holiday computation</p>
+        </div>
+
+        <div class="arch-box">
+            <h3>REPORTS MODULE</h3>
+            <p>Payroll reports and payslips</p>
+        </div>
+
+        <div class="arch-box">
+            <h3>DATABASE MODULE</h3>
+            <p>Database operations and data management</p>
+        </div>
+
+    </div>
+
+    <div class="arch-arrow">↓</div>
+
+    <div class="arch-box">
+        <h3>DATABASE LAYER</h3>
+        <p>SQLite Database</p>
+        <p>Stores employee information, attendance and payroll records.</p>
+    </div>
+
+    <h3 style="margin-top:30px;">SYSTEM OUTPUT</h3>
+
+    <div class="arch-box">
+        <p>Employee Records | Payroll Computation | Payslips | Payroll Reports</p>
+    </div>
+
+</div>
+
+{% endblock %}
