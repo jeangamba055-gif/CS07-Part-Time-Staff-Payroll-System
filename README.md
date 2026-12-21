@@ -70,6 +70,7 @@ Payroll_Python/
 │   ├── payroll.html
 │   ├── reports.html
 │   └── payslip.html
+    └── architecture.html
 │
 ├── uploads/
 │
